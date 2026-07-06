@@ -22,6 +22,35 @@ return {
       vim.keymap.set('n', '<leader>t1', '<cmd>1ToggleTerm<cr>', { desc = '[T]erminal [1]' })
       vim.keymap.set('n', '<leader>t2', '<cmd>2ToggleTerm<cr>', { desc = '[T]erminal [2]' })
       vim.keymap.set('n', '<leader>t3', '<cmd>3ToggleTerm<cr>', { desc = '[T]erminal [3]' })
+
+      -- Custom Terminal configuration for agy
+      local Terminal = require('toggleterm.terminal').Terminal
+      local agy_term = Terminal:new {
+        cmd = 'agy',
+        id = 9, -- Use a separate terminal ID to avoid interfering with terminal 1
+        direction = 'float',
+        close_on_exit = true,
+        float_opts = {
+          border = 'curved',
+          winblend = 0,
+        },
+        start_in_insert = true,
+        on_create = function(term) end,
+        on_open = function(term)
+          vim.cmd 'startinsert!'
+          -- <Esc> for agy, <A-Esc> for normal mode
+          vim.keymap.set('t', '<Esc>', '<Esc>', { buffer = term.bufnr, nowait = true })
+          vim.keymap.set('t', '<A-Esc>', [[<C-\><C-n>]], { buffer = term.bufnr, nowait = true })
+        end,
+      }
+
+      local function toggle_agy()
+        agy_term.dir = vim.fn.getcwd()
+        agy_term:toggle()
+      end
+
+      -- Toggle shortcut
+      vim.keymap.set('n', '<leader>agy', toggle_agy, { desc = '[A]nti[g]ravit[y] CLI' })
     end,
   },
 }
