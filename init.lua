@@ -905,8 +905,11 @@ require('lazy').setup({
         -- vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
         -- vim.wo.foldmethod = 'expr'
 
-        -- enables treesitter based indentation
-        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        -- Use treesitter indentation only for filetypes without a native
+        -- `indent/<ft>.vim`. `filetype indent` has already set `indentexpr` for
+        -- those (e.g. python, go, scala); treesitter's is experimental and
+        -- mis-indents them, whereas it's the only option for e.g. elixir.
+        if vim.bo[buf].indentexpr == '' then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
       end
 
       local available_parsers = require('nvim-treesitter').get_available()
